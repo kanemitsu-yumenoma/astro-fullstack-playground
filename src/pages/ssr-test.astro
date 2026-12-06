@@ -1,0 +1,16 @@
+---
+const now = new Date().toISOString();
+
+console.log('SSR test:', now);
+---
+
+<html lang="ja">
+<head>
+    <meta charset="UTF-8" />
+    <title>SSR Test</title>
+</head>
+<body>
+<h1>SSR Test</h1>
+<p>サーバー側で生成された時刻：{now}</p>
+</body>
+</html>
