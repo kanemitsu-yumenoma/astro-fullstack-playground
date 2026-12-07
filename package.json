@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "format": "prettier . --write"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.15",
@@ -26,6 +27,7 @@
     "eslint-plugin-astro": "^3.2.3",
     "globals": "^17.15.0",
     "jiti": "^2.7.0",
+    "prettier": "3.10.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0"
   }
