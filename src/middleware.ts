@@ -1,5 +1,5 @@
 import { defineMiddleware } from "astro:middleware";
-import { AppError } from "./lib/server/errors/app-error";
+import { AppError, BadRequestError } from "./lib/server/errors/app-error";
 
 export const onRequest = defineMiddleware(async (context, next) => {
   try {
@@ -17,6 +17,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
         JSON.stringify({
           code: error.code,
           message: error.message,
+          ...(error instanceof BadRequestError && error.errors
+            ? { errors: error.errors }
+            : {}),
         }),
         {
           status: error.status,

@@ -16,7 +16,10 @@ export class AppError extends Error {
  * 400エラー
  */
 export class BadRequestError extends AppError {
-  constructor(message: string) {
+  constructor(
+    message: string,
+    public readonly errors?: Record<string, string[]>,
+  ) {
     super(message, 400, "BAD_REQUEST");
     this.name = "BadRequestError";
   }

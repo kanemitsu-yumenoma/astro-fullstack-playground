@@ -1,4 +1,8 @@
 import { memberService } from "../../lib/server/services/member.service";
+import { createMemberSchema } from "../../lib/schemas/member.schema.ts";
+import {
+  BadRequestError,
+} from "../../lib/server/errors/app-error.ts";
 
 // TODO APIRouteの型エラーを直す
 /**
@@ -7,10 +11,25 @@ import { memberService } from "../../lib/server/services/member.service";
 export const POST = async ({ request }: { request: Request }) => {
   const input = await request.json();
 
-  const member = await memberService.create({
-    name: input.name,
-    email: input.email,
-  });
+  // バリデーションチェック
+  const result = createMemberSchema.safeParse(input);
+  if (!result.success) {
+    const errors = result.error.issues.reduce<Record<string, string[]>>(
+      (acc, issue) => {
+        const field = String(issue.path[0] ?? "_root");
+
+        acc[field] ??= [];
+        acc[field].push(issue.message);
+
+        return acc;
+      },
+      {},
+    );
+
+    throw new BadRequestError("入力内容が正しくありません。", errors);
+  }
+
+  const member = await memberService.create(result.data);
 
   return new Response(JSON.stringify(member), {
     status: 201,
