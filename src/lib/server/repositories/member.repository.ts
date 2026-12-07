@@ -1,4 +1,5 @@
 import { db } from "../db";
+import type { Member } from "../db/schema";
 import { members } from "../db/schema";
 import { eq } from "drizzle-orm";
 
@@ -12,7 +13,7 @@ export const memberRepository = {
    * @param input 名前、メールアドレス
    * @returns 会員情報
    */
-  async create(input: { name: string; email: string }) {
+  async insert(input: { name: string; email: string }) {
     const [member] = await db
       .insert(members)
       .values({
@@ -27,7 +28,7 @@ export const memberRepository = {
   /**
    * 会員を全取得
    */
-  async findAll() {
+  async findAll(): Promise<Member[]> {
     return await db.select().from(members);
   },
 
@@ -57,6 +58,23 @@ export const memberRepository = {
    * @param id 削除対象のID
    */
   async delete(id: number) {
-    return await db.delete(members).where(eq(members.id, id)).returning();
+    const [member] = await db
+      .delete(members)
+      .where(eq(members.id, id))
+      .returning();
+
+    return member;
+  },
+
+  /**
+   * メールアドレスで会員を取得
+   */
+  async findByEmail(email: string) {
+    const [member] = await db
+      .select()
+      .from(members)
+      .where(eq(members.email, email));
+
+    return member;
   },
 };

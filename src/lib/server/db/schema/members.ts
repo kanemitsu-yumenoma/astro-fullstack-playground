@@ -16,3 +16,6 @@ export const members = pgTable("members", {
     .notNull()
     .defaultNow(),
 });
+
+export type Member = typeof members.$inferSelect;
+export type NewMember = typeof members.$inferInsert;

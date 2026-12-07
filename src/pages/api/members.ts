@@ -1,27 +1,13 @@
-import { memberRepository } from "../../lib/server/repositories/member.repository";
+import { memberService } from "../../lib/server/services/member.service";
 
 // TODO APIRouteの型エラーを直す
-/**
- * 会員リスト取得API
- */
-export const GET = async () => {
-  const member = await memberRepository.findAll();
-
-  return new Response(JSON.stringify(member), {
-    status: 200,
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-};
-
 /**
  * 会員登録API
  */
 export const POST = async ({ request }: { request: Request }) => {
   const input = await request.json();
 
-  const member = await memberRepository.create({
+  const member = await memberService.create({
     name: input.name,
     email: input.email,
   });
@@ -35,12 +21,26 @@ export const POST = async ({ request }: { request: Request }) => {
 };
 
 /**
+ * 会員リスト取得API
+ */
+export const GET = async () => {
+  const members = await memberService.list();
+
+  return new Response(JSON.stringify(members), {
+    status: 200,
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+};
+
+/**
  * 会員更新API
  */
 export const PUT = async ({ request }: { request: Request }) => {
   const input = await request.json();
 
-  const member = await memberRepository.update({
+  const member = await memberService.update({
     id: input.id,
     name: input.name,
     email: input.email,
@@ -60,7 +60,7 @@ export const PUT = async ({ request }: { request: Request }) => {
 export const DELETE = async ({ request }: { request: Request }) => {
   const input = await request.json();
 
-  const members = await memberRepository.delete(input.id);
+  const members = await memberService.delete(input.id);
 
   return new Response(JSON.stringify(members), {
     status: 200,
