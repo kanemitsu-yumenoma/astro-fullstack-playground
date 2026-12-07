@@ -1,0 +1,20 @@
+---
+// DB接続ができているか確認するページ
+import { sql } from "drizzle-orm";
+import { db } from "../lib/server/db";
+
+const result = await db.execute(
+  sql`SELECT current_database() AS database, NOW() AS now`
+);
+---
+
+<html lang="ja">
+<head>
+    <meta charset="UTF-8" />
+    <title>DB Test</title>
+</head>
+<body>
+<h1>Database Connection Test</h1>
+<pre>{JSON.stringify(result.rows, null, 2)}</pre>
+</body>
+</html>
