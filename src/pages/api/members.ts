@@ -1,8 +1,10 @@
 import { memberService } from "../../lib/server/services/member.service";
-import { createMemberSchema } from "../../lib/schemas/member.schema.ts";
 import {
-  BadRequestError,
-} from "../../lib/server/errors/app-error.ts";
+  createMemberSchema,
+  deleteMemberSchema,
+  updateMemberSchema,
+} from "../../lib/schemas/member.schema.ts";
+import { throwValidationError } from "../../lib/server/errors/validation-error.ts";
 
 // TODO APIRouteの型エラーを直す
 /**
@@ -14,19 +16,7 @@ export const POST = async ({ request }: { request: Request }) => {
   // バリデーションチェック
   const result = createMemberSchema.safeParse(input);
   if (!result.success) {
-    const errors = result.error.issues.reduce<Record<string, string[]>>(
-      (acc, issue) => {
-        const field = String(issue.path[0] ?? "_root");
-
-        acc[field] ??= [];
-        acc[field].push(issue.message);
-
-        return acc;
-      },
-      {},
-    );
-
-    throw new BadRequestError("入力内容が正しくありません。", errors);
+    throwValidationError(result.error.issues);
   }
 
   const member = await memberService.create(result.data);
@@ -59,11 +49,13 @@ export const GET = async () => {
 export const PUT = async ({ request }: { request: Request }) => {
   const input = await request.json();
 
-  const member = await memberService.update({
-    id: input.id,
-    name: input.name,
-    email: input.email,
-  });
+  // バリデーションチェック
+  const result = updateMemberSchema.safeParse(input);
+  if (!result.success) {
+    throwValidationError(result.error.issues);
+  }
+
+  const member = await memberService.update(result.data);
 
   return new Response(JSON.stringify(member), {
     status: 200,
@@ -79,7 +71,13 @@ export const PUT = async ({ request }: { request: Request }) => {
 export const DELETE = async ({ request }: { request: Request }) => {
   const input = await request.json();
 
-  const members = await memberService.delete(input.id);
+  // バリデーションチェック
+  const result = deleteMemberSchema.safeParse(input);
+  if (!result.success) {
+    throwValidationError(result.error.issues);
+  }
+
+  const members = await memberService.delete(result.data.id);
 
   return new Response(JSON.stringify(members), {
     status: 200,
