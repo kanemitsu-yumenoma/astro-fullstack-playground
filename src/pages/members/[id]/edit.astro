@@ -1,0 +1,86 @@
+---
+import { memberApi } from "../../../lib/client/api/member.api";
+import { memberIdParamSchema } from "../../../lib/schemas/member.schema";
+import "../../../styles/global.css";
+
+const result = memberIdParamSchema.safeParse({
+  id: Astro.params.id,
+});
+
+if (!result.success) {
+  return new Response("不正な会員IDです。", {
+    status: 400,
+  });
+}
+
+const member = await memberApi.get(Astro.url, result.data);
+---
+<html lang="ja" data-theme="corporate">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>会員編集</title>
+</head>
+
+<body class="min-h-screen bg-base-200">
+<main class="max-w-6xl mx-auto p-8">
+    <header class="mb-8">
+        <h1 class="text-3xl font-bold">会員編集</h1>
+        <p class="mt-2 text-base-content/60">
+            会員の情報を編集できます。
+        </p>
+    </header>
+
+    <section class="card bg-base-100 shadow-sm max-w-2xl">
+        <div class="card-body">
+            <h2 class="card-title mb-4">基本情報</h2>
+
+            <form method="POST" action=`/members/${member.id}/edit`>
+                <div class="flex flex-col gap-5">
+                    <div class="flex flex-col gap-2">
+                        <label for="name" class="text-sm font-medium">
+                            名前
+                        </label>
+                        <input
+                          id="name"
+                          name="name"
+                          type="text"
+                          value={member.name}
+                          class="input w-80 max-w-full"
+                          placeholder="山田 太郎"
+                        />
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <label for="email" class="text-sm font-medium">
+                            メールアドレス
+                        </label>
+                        <input
+                          id="email"
+                          name="email"
+                          type="email"
+                          value={member.email}
+                          class="input w-80 max-w-full"
+                          placeholder="yamada@example.com"
+                        />
+                    </div>
+                </div>
+
+
+                <div class="divider"></div>
+
+                <div class="card-actions justify-end mt-2">
+                    <a href="/members" class="btn">
+                        キャンセル
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        更新する
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+</body>
+</html>

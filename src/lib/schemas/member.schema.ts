@@ -48,14 +48,14 @@ export type MemberListResponse = z.infer<typeof memberListResponseSchema>;
 /**
  * 会員更新用スキーマ
  */
-export const updateMemberSchema = z.object({
-  id: z.number().int().positive(),
-  ...memberFields,
-});
+export const updateMemberSchema = z.object(memberFields);
+
+export type UpdateMemberRequest = z.infer<typeof updateMemberSchema>;
 
 /**
- * 会員削除用スキーマ
+ * 会員取得用スキーマ
  */
-export const deleteMemberSchema = z.object({
-  id: z.number().int().positive(),
+export const memberIdParamSchema = z.object({
+  id: z.coerce.number().int().positive(),
 });
+export type GetByIdRequest = z.infer<typeof memberIdParamSchema>;

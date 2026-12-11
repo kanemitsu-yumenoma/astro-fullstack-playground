@@ -68,6 +68,7 @@ const { pagination } = members;
                     <tr>
                         <th>名前</th>
                         <th>メールアドレス</th>
+                        <th></th>
                     </tr>
                     </thead>
                     <tbody>
@@ -75,6 +76,14 @@ const { pagination } = members;
                             <tr>
                                 <td>{member.name}</td>
                                 <td>{member.email}</td>
+                                <td>
+                                    <a
+                                      href={`/members/${member.id}/edit`}
+                                      class="btn btn-sm btn-outline"
+                                    >
+                                        編集
+                                    </a>
+                                </td>
                             </tr>
                     ))}
                     </tbody>

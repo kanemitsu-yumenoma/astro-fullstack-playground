@@ -72,4 +72,18 @@ export const memberService = {
 
     return deletedMember;
   },
+
+  /**
+   * 会員をIDで取得
+   *
+   * @param id 検索対象の会員ID
+   */
+  async findById(id: number) {
+    const member = await memberRepository.findById(id);
+    if (!member) {
+      throw new NotFoundError("会員が存在しません。");
+    }
+
+    return member;
+  },
 };

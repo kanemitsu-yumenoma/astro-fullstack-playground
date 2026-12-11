@@ -107,12 +107,25 @@ export const memberRepository = {
 
   /**
    * メールアドレスで会員を取得
+   *
+   * @param email メールアドレス
    */
   async findByEmail(email: string) {
     const [member] = await db
       .select()
       .from(members)
       .where(eq(members.email, email));
+
+    return member;
+  },
+
+  /**
+   * メールアドレスを会員IDで取得
+   *
+   * @param id 会員ID
+   */
+  async findById(id: number): Promise<Member | undefined> {
+    const [member] = await db.select().from(members).where(eq(members.id, id));
 
     return member;
   },
