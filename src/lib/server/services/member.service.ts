@@ -1,5 +1,5 @@
 import { memberRepository } from "../repositories/member.repository";
-import { BadRequestError, NotFoundError } from "../errors/app-error.ts";
+import { BadRequestError, NotFoundError } from "../errors/app-error";
 
 /**
  * 会員サービス
@@ -19,12 +19,14 @@ export const memberService = {
   },
 
   /**
-   * 会員一覧を取得
+   * 会員を検索する
+   *
+   * @param input q: 名前 or メールアドレス, page: 表示するページ, limit: 1ページに表示する件数
+   * @return ページングされた会員リスト
    */
-  list() {
-    return memberRepository.findAll();
+  list(input: { q?: string; page: number; limit: number }) {
+    return memberRepository.listPage(input);
   },
-
   /**
    * 会員情報を更新
    *

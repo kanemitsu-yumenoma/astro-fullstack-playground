@@ -1,7 +1,7 @@
 import { db } from "../db";
 import type { Member } from "../db/schema";
 import { members } from "../db/schema";
-import { eq } from "drizzle-orm";
+import { asc, count, eq, ilike, or } from "drizzle-orm";
 
 /**
  * 会員 リポジトリ
@@ -30,6 +30,41 @@ export const memberRepository = {
    */
   async findAll(): Promise<Member[]> {
     return await db.select().from(members);
+  },
+
+  /**
+   * 会員をページングで取得
+   *
+   * @param input
+   */
+  async listPage(input: { q?: string; page: number; limit: number }): Promise<{
+    items: Member[];
+    total: number;
+  }> {
+    const where = input.q
+      ? or(
+          ilike(members.name, `%${input.q}%`),
+          ilike(members.email, `%${input.q}%`),
+        )
+      : undefined;
+
+    // 表示する会員ページと、検索条件に一致する会員の全件数を取得
+    const [items, countResult] = await Promise.all([
+      db
+        .select()
+        .from(members)
+        .where(where)
+        .orderBy(asc(members.id))
+        .limit(input.limit)
+        .offset((input.page - 1) * input.limit),
+
+      db.select({ total: count() }).from(members).where(where),
+    ]);
+
+    return {
+      items,
+      total: countResult[0].total,
+    };
   },
 
   /**

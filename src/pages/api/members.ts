@@ -2,9 +2,10 @@ import { memberService } from "../../lib/server/services/member.service";
 import {
   createMemberSchema,
   deleteMemberSchema,
+  listMemberQuerySchema,
   updateMemberSchema,
-} from "../../lib/schemas/member.schema.ts";
-import { throwValidationError } from "../../lib/server/errors/validation-error.ts";
+} from "../../lib/schemas/member.schema";
+import { throwValidationError } from "../../lib/server/errors/validation-error";
 
 // TODO APIRouteの型エラーを直す
 /**
@@ -32,8 +33,21 @@ export const POST = async ({ request }: { request: Request }) => {
 /**
  * 会員リスト取得API
  */
-export const GET = async () => {
-  const members = await memberService.list();
+export const GET = async ({ request }: { request: Request }) => {
+  const url = new URL(request.url);
+
+  // バリデーションチェック
+  const result = listMemberQuerySchema.safeParse({
+    q: url.searchParams.get("q") ?? undefined,
+    page: url.searchParams.get("page") ?? undefined,
+    limit: url.searchParams.get("limit") ?? undefined,
+  });
+
+  if (!result.success) {
+    throwValidationError(result.error.issues);
+  }
+
+  const members = await memberService.list(result.data);
 
   return new Response(JSON.stringify(members), {
     status: 200,
