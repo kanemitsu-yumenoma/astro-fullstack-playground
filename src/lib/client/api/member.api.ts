@@ -74,10 +74,10 @@ export const memberApi = {
    * 会員取得
    *
    * @param baseUrl
-   * @param request
+   * @param id
    */
-  async get(baseUrl: URL, request: GetByIdRequest) {
-    const apiUrl = new URL(`/api/members/${request.id}`, baseUrl);
+  async get(baseUrl: URL, id: number) {
+    const apiUrl = new URL(`/api/members/${id}`, baseUrl);
 
     const response = await fetch(apiUrl);
 
@@ -124,4 +124,31 @@ export const memberApi = {
 
     return memberResponseSchema.parse(await response.json());
   },
+
+  /**
+   * 会員削除
+   *
+   * @param baseUrl
+   * @param id
+   */
+  async delete(baseUrl: URL, id: number) {
+    const apiUrl = new URL(`/api/members/${id}`, baseUrl);
+
+    const response = await fetch(apiUrl, {
+      method: "DELETE",
+    });
+
+    if(!response.ok) {
+      const error = errorResponseSchema.parse(await response.json());
+
+      throw new ApiError(
+        error.message,
+        response.status,
+        error.code,
+        error.errors,
+      );
+    }
+
+    return memberResponseSchema.parse(await response.json());
+  }
 };

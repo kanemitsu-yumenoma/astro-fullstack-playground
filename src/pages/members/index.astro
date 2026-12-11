@@ -77,12 +77,29 @@ const { pagination } = members;
                                 <td>{member.name}</td>
                                 <td>{member.email}</td>
                                 <td>
-                                    <a
-                                      href={`/members/${member.id}/edit`}
-                                      class="btn btn-sm btn-outline"
-                                    >
-                                        編集
-                                    </a>
+                                    <div class="flex items-center gap-2">
+                                        <div>
+                                            <a
+                                              href={`/members/${member.id}/edit`}
+                                              class="btn btn-sm btn-outline"
+                                            >
+                                                編集
+                                            </a>
+                                        </div>
+
+                                        <div>
+                                            <button
+                                              type="button"
+                                              class="btn btn-sm btn-outline btn-error"
+                                              data-delete-member
+                                              data-member-id={member.id}
+                                              data-member-name={member.name}
+                                            >
+                                                削除
+                                            </button>
+                                        </div>
+                                    </div>
+
                                 </td>
                             </tr>
                     ))}
@@ -98,5 +115,77 @@ const { pagination } = members;
         </div>
     </section>
 </main>
+
+<dialog id="delete-modal" class="modal">
+    <div class="modal-box">
+        <h3 class="text-lg font-bold">
+            会員削除の確認
+        </h3>
+
+        <p class="py-4">
+            <span id="delete-member-name"></span>
+            さんを削除しますか？
+        </p>
+
+        <p class="text-sm text-base-content/60">
+            この操作は取り消せません。
+        </p>
+
+        <div class="modal-action">
+            <form method="dialog">
+                <button class="btn">
+                    キャンセル
+                </button>
+            </form>
+
+            <form id="delete-form" method="POST">
+                <button
+                  type="submit"
+                  class="btn btn-error"
+                >
+                    削除する
+                </button>
+            </form>
+        </div>
+    </div>
+</dialog>
 </body>
 </html>
+
+<script>
+    const deleteButtons =
+      document.querySelectorAll<HTMLButtonElement>(
+        "[data-delete-member]"
+      );
+
+    const modal =
+      document.querySelector<HTMLDialogElement>("#delete-modal");
+
+    const form =
+      document.querySelector<HTMLFormElement>("#delete-form");
+
+    const memberName =
+      document.getElementById("delete-member-name");
+
+    if (modal && form && memberName) {
+        deleteButtons.forEach((deleteButton) => {
+            deleteButton.addEventListener("click", () => {
+                const id = deleteButton.dataset.memberId;
+
+                if (!id) {
+                    return;
+                }
+
+                // 削除対象の会員名を書き換える
+                memberName.textContent =
+                  deleteButton.dataset.memberName ?? "";
+
+                // formのactionを書き換える
+                form.action = `/members/${id}/delete`;
+
+                // モーダルを開く
+                modal.showModal();
+            });
+        });
+    }
+</script>

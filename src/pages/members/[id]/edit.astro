@@ -1,19 +1,86 @@
 ---
 import { memberApi } from "../../../lib/client/api/member.api";
-import { memberIdParamSchema } from "../../../lib/schemas/member.schema";
+import {
+    type CreateMemberRequest,
+    memberIdParamSchema,
+    type UpdateMemberRequest
+} from "../../../lib/schemas/member.schema";
 import "../../../styles/global.css";
+import { ApiError } from "../../api/errors/api-errors.ts";
 
-const result = memberIdParamSchema.safeParse({
-  id: Astro.params.id,
+type FormResult =
+  | {
+    success: true;
+}
+  | {
+    success: false;
+    input: UpdateMemberRequest;
+    errorMessage?: string;
+    fieldErrors: Record<string, string[]>;
+};
+
+// パスパラメータを検証
+const pathParam = memberIdParamSchema.safeParse({
+    id: Astro.params.id,
 });
+if (!pathParam.success) {
+    return new Response("不正な会員IDです。", {
+        status: 400,
+    });
+}
+const { id } = pathParam.data;
 
-if (!result.success) {
-  return new Response("不正な会員IDです。", {
-    status: 400,
-  });
+const handleSubmit = async (): Promise<FormResult> => {
+    // 更新処理以外
+    if (Astro.request.method !== "POST") {
+        const member = await memberApi.get(Astro.url, id);
+
+        return {
+            success: false,
+            input: {
+                name: member.name,
+                email: member.email,
+            },
+            errorMessage: undefined,
+            fieldErrors: {},
+        };
+    }
+
+    // formDataから更新情報を取得
+    const formData = await Astro.request.formData();
+    const input = {
+        name: String(formData.get("name") ?? ""),
+        email: String(formData.get("email") ?? ""),
+    };
+
+    // APIコール
+    try {
+        await memberApi.update(Astro.url, id, input);
+
+        return {
+            success: true,
+        };
+    } catch (error) {
+        if (error instanceof ApiError) {
+            return {
+                success: false,
+                input,
+                errorMessage: error.message,
+                fieldErrors: error.errors ?? {},
+            };
+        }
+
+        throw error;
+    }
+};
+
+// 更新に成功したら一覧画面へリダイレクト
+const result = await handleSubmit();
+if (result.success) {
+    return Astro.redirect("/members", 303);
 }
 
-const member = await memberApi.get(Astro.url, result.data);
+const { input, errorMessage, fieldErrors } = result;
 ---
 <html lang="ja" data-theme="corporate">
 <head>
@@ -35,7 +102,13 @@ const member = await memberApi.get(Astro.url, result.data);
         <div class="card-body">
             <h2 class="card-title mb-4">基本情報</h2>
 
-            <form method="POST" action=`/members/${member.id}/edit`>
+            {errorMessage && (
+              <div class="alert alert-error mb-4" role="alert">
+                  <span>{errorMessage}</span>
+              </div>
+            )}
+
+            <form method="POST" action={`/members/${id}/edit`}>
                 <div class="flex flex-col gap-5">
                     <div class="flex flex-col gap-2">
                         <label for="name" class="text-sm font-medium">
@@ -45,10 +118,13 @@ const member = await memberApi.get(Astro.url, result.data);
                           id="name"
                           name="name"
                           type="text"
-                          value={member.name}
+                          value={input.name}
                           class="input w-80 max-w-full"
                           placeholder="山田 太郎"
                         />
+                        {fieldErrors.name?.map((message) => (
+                          <p class="text-error text-sm">{message}</p>
+                        ))}
                     </div>
 
                     <div class="flex flex-col gap-2">
@@ -59,10 +135,13 @@ const member = await memberApi.get(Astro.url, result.data);
                           id="email"
                           name="email"
                           type="email"
-                          value={member.email}
+                          value={input.email}
                           class="input w-80 max-w-full"
                           placeholder="yamada@example.com"
                         />
+                        {fieldErrors.email?.map((message) => (
+                          <p class="text-error text-sm">{message}</p>
+                        ))}
                     </div>
                 </div>
 
