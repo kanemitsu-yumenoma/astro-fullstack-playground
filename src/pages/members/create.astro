@@ -1,0 +1,148 @@
+---
+import { memberApi } from "../../lib/client/api/member.api";
+import "../../styles/global.css";
+import { ApiError } from "../api/errors/api-errors";
+import type { CreateMemberRequest } from "../../lib/schemas/member.schema.ts";
+
+type FormResult =
+  | {
+    success: true;
+}
+  | {
+    success: false;
+    input: CreateMemberRequest;
+    errorMessage?: string;
+    fieldErrors: Record<string, string[]>;
+};
+
+const handleSubmit = async (): Promise<FormResult> => {
+    // 登録以外
+    if (Astro.request.method !== "POST") {
+        return {
+            success: false,
+            input: {
+                name: "",
+                email: "",
+            },
+            errorMessage: undefined,
+            fieldErrors: {},
+        };
+    }
+
+    // formDataから新規会員情報を取得
+    const formData = await Astro.request.formData();
+    const input = {
+        name: String(formData.get("name") ?? ""),
+        email: String(formData.get("email") ?? ""),
+    };
+
+    // APIコール
+    try {
+        await memberApi.create(Astro.url, input);
+
+        return {
+            success: true,
+        };
+    } catch (error) {
+        if (error instanceof ApiError) {
+            return {
+                success: false,
+                input,
+                errorMessage: error.message,
+                fieldErrors: error.errors ?? {},
+            };
+        }
+
+        throw error;
+    }
+};
+
+// 新規登録に成功したら会員一覧にリダイレクト
+const result = await handleSubmit();
+if (result.success) {
+    return Astro.redirect("/members", 303);
+}
+
+const { input, errorMessage, fieldErrors } = result;
+---
+<html lang="ja" data-theme="corporate">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>会員新規登録</title>
+</head>
+
+<body class="min-h-screen bg-base-200">
+<main class="max-w-6xl mx-auto p-8">
+    <header class="mb-8">
+        <h1 class="text-3xl font-bold">会員新規登録</h1>
+        <p class="mt-2 text-base-content/60">
+            新しい会員の情報を入力してください。
+        </p>
+    </header>
+
+    <section class="card bg-base-100 shadow-sm max-w-2xl">
+        <div class="card-body">
+            <h2 class="card-title mb-4">基本情報</h2>
+
+            {errorMessage && (
+              <div class="alert alert-error mb-4" role="alert">
+                  <span>{errorMessage}</span>
+              </div>
+            )}
+
+            <form method="POST" action="/members/create">
+                <div class="flex flex-col gap-5">
+                    <div class="flex flex-col gap-2">
+                        <label for="name" class="text-sm font-medium">
+                            名前
+                        </label>
+                        <input
+                            id="name"
+                            name="name"
+                            type="text"
+                            value={input.name}
+                            class="input w-80 max-w-full"
+                            placeholder="山田 太郎"
+                        />
+                        {fieldErrors.name?.map((message) => (
+                          <p class="text-error text-sm">{message}</p>
+                        ))}
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <label for="email" class="text-sm font-medium">
+                            メールアドレス
+                        </label>
+                        <input
+                            id="email"
+                            name="email"
+                            type="email"
+                            value={input.email}
+                            class="input w-80 max-w-full"
+                            placeholder="yamada@example.com"
+                        />
+                        {fieldErrors.email?.map((message) => (
+                          <p class="text-error text-sm">{message}</p>
+                        ))}
+                    </div>
+                </div>
+
+
+                <div class="divider"></div>
+
+                <div class="card-actions justify-end mt-2">
+                    <a href="/members" class="btn">
+                        キャンセル
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        登録する
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+</body>
+</html>

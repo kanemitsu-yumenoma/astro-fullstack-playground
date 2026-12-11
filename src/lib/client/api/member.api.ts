@@ -1,4 +1,10 @@
-import { memberListResponseSchema } from "../../schemas/member.schema";
+import {
+  type CreateMemberRequest,
+  createMemberResponseSchema,
+  memberListResponseSchema,
+} from "../../schemas/member.schema";
+import { errorResponseSchema } from "../../schemas/error.schema.ts";
+import { ApiError } from "../../../pages/api/errors/api-errors.ts";
 
 export const memberApi = {
   /**
@@ -19,9 +25,45 @@ export const memberApi = {
     const response = await fetch(apiUrl);
 
     if (!response.ok) {
-      throw new Error("会員情報の取得に失敗しました。");
+      const error = errorResponseSchema.parse(await response.json());
+
+      throw new ApiError(
+        error.message,
+        response.status,
+        error.code,
+        error.errors,
+      );
     }
 
     return memberListResponseSchema.parse(await response.json());
+  },
+
+  /**
+   * 会員新規登録
+   *
+   * @param baseUrl URL
+   * @param request リクエストボディ
+   */
+  async create(baseUrl: URL, request: CreateMemberRequest) {
+    const apiUrl = new URL("/api/members", baseUrl);
+
+    const response = await fetch(apiUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(request),
+    });
+
+    if (!response.ok) {
+      const error = errorResponseSchema.parse(await response.json());
+
+      throw new ApiError(
+        error.message,
+        response.status,
+        error.code,
+        error.errors,
+      );
+    }
+
+    return createMemberResponseSchema.parse(await response.json());
   },
 };

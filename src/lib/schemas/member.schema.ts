@@ -6,10 +6,23 @@ const memberFields = {
   email: z.email("メールアドレスを正しく入力してください"),
 };
 
+export const memberResponseSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  email: z.string(),
+  status: z.string(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+
 /**
  * 会員登録用スキーマ
  */
 export const createMemberSchema = z.object(memberFields);
+
+export const createMemberResponseSchema = memberResponseSchema;
+
+export type CreateMemberRequest = z.infer<typeof createMemberSchema>;
 
 /**
  * 会員検索用スキーマ
@@ -23,15 +36,6 @@ export const listMemberQuerySchema = z.object({
 /**
  * 会員リストレスポンススキーマ
  */
-export const memberResponseSchema = z.object({
-  id: z.number(),
-  name: z.string(),
-  email: z.string(),
-  status: z.string(),
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime(),
-});
-
 export const memberListResponseSchema = z.object({
   items: z.array(memberResponseSchema),
   pagination: paginationSchema,

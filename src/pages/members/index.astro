@@ -33,7 +33,13 @@ const { pagination } = members;
 
     <section class="card bg-base-100 shadow-sm">
         <div class="card-body">
-            <h2 class="card-title">会員一覧</h2>
+            <div class="flex items-center justify-between">
+                <h2 class="card-title">会員一覧</h2>
+
+                <a href="/members/create" class="btn btn-primary">
+                    ＋ 新規登録
+                </a>
+            </div>
 
             <form method="GET" action="/members"
                   class="flex flex-wrap items-end gap-3 my-4">
@@ -51,7 +57,7 @@ const { pagination } = members;
                     />
                 </div>
 
-                <button type="submit" class="btn btn-primary">
+                <button type="submit" class="btn btn-outline">
                     検索
                 </button>
             </form>
