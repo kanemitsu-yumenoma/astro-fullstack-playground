@@ -1,0 +1,93 @@
+---
+import { memberApi } from "../../lib/client/api/member.api";
+import Pagination from "../../components/Pagination.astro";
+import "../../styles/global.css";
+
+// 会員一覧を取得
+const query = Astro.url.searchParams.get("query") ?? "";
+const page = Astro.url.searchParams.get("page") ?? "1";
+
+const members = await memberApi.list(Astro.url, {
+    query,
+    page,
+});
+
+const { pagination } = members;
+---
+
+<html lang="ja" data-theme="corporate">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>会員管理</title>
+</head>
+
+<body class="min-h-screen bg-base-200">
+<main class="max-w-6xl mx-auto p-8">
+    <header class="mb-8">
+        <h1 class="text-3xl font-bold">会員管理</h1>
+        <p class="mt-2 text-base-content/60">
+            会員情報の確認・管理を行います。
+        </p>
+    </header>
+
+    <section class="card bg-base-100 shadow-sm">
+        <div class="card-body">
+            <h2 class="card-title">会員一覧</h2>
+
+            <form method="GET" action="/members"
+                  class="flex flex-wrap items-end gap-3 my-4">
+                <div class="flex flex-col gap-2">
+                    <label for="query" class="text-sm font-medium">
+                        名前・メールアドレス
+                    </label>
+                    <input
+                            id="query"
+                            name="query"
+                            type="text"
+                            value={query}
+                            class="input w-80 max-w-full"
+                            placeholder="検索キーワード"
+                    />
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    検索
+                </button>
+            </form>
+
+            <div class="overflow-x-auto">
+                <table class="table table-zebra">
+                    <thead>
+                    <tr>
+                        <th>名前</th>
+                        <th>メールアドレス</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {members.items.map((member) => (
+                            <tr>
+                                <td>{member.name}</td>
+                                <td>{member.email}</td>
+                            </tr>
+                    ))}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="flex justify-between items-center">
+                <p class="text-sm text-base-content/60">
+                    全 {pagination.total} 件
+                </p>
+
+                <Pagination
+                  pagination={pagination}
+                  baseUrl="/members"
+                  queryParams={{ query }}
+                />
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

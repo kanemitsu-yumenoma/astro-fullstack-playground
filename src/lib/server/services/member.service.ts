@@ -21,11 +21,21 @@ export const memberService = {
   /**
    * 会員を検索する
    *
-   * @param input q: 名前 or メールアドレス, page: 表示するページ, limit: 1ページに表示する件数
+   * @param input query: 名前 or メールアドレス, page: 表示するページ, limit: 1ページに表示する件数
    * @return ページングされた会員リスト
    */
-  list(input: { q?: string; page: number; limit: number }) {
-    return memberRepository.listPage(input);
+  async list(input: { query?: string; page: number; limit: number }) {
+    const { items, total } = await memberRepository.listPage(input);
+
+    return {
+      items,
+      pagination: {
+        page: input.page,
+        limit: input.limit,
+        total,
+        totalPages: Math.ceil(total / input.limit),
+      },
+    };
   },
   /**
    * 会員情報を更新

@@ -37,14 +37,18 @@ export const memberRepository = {
    *
    * @param input
    */
-  async listPage(input: { q?: string; page: number; limit: number }): Promise<{
+  async listPage(input: {
+    query?: string;
+    page: number;
+    limit: number;
+  }): Promise<{
     items: Member[];
     total: number;
   }> {
-    const where = input.q
+    const where = input.query
       ? or(
-          ilike(members.name, `%${input.q}%`),
-          ilike(members.email, `%${input.q}%`),
+          ilike(members.name, `%${input.query}%`),
+          ilike(members.email, `%${input.query}%`),
         )
       : undefined;
 

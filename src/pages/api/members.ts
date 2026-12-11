@@ -34,13 +34,13 @@ export const POST = async ({ request }: { request: Request }) => {
  * 会員リスト取得API
  */
 export const GET = async ({ request }: { request: Request }) => {
-  const url = new URL(request.url);
+  const params = new URL(request.url).searchParams;
 
   // バリデーションチェック
   const result = listMemberQuerySchema.safeParse({
-    q: url.searchParams.get("q") ?? undefined,
-    page: url.searchParams.get("page") ?? undefined,
-    limit: url.searchParams.get("limit") ?? undefined,
+    query: params.get("query") ?? undefined,
+    page: params.get("page") ?? undefined,
+    limit: params.get("limit") ?? undefined,
   });
 
   if (!result.success) {

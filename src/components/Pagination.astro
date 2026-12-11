@@ -1,0 +1,50 @@
+---
+import type { Pagination } from "../../lib/schemas/member.schema";
+
+interface Props {
+  pagination: Pagination;
+  baseUrl: string;
+  queryParams?: Record<string, string>;
+}
+
+const {
+  pagination,
+  baseUrl,
+  queryParams = {},
+} = Astro.props;
+
+// ページ番号の配列を生成
+const pages = Array.from(
+  { length: pagination.totalPages },
+  (_, index) => index + 1
+);
+
+/**
+ * ページ番号に対応するURLを生成する
+ */
+const getPageUrl = (page: number) => {
+  const params = new URLSearchParams({
+    ...queryParams,
+    page: String(page),
+  });
+
+  return `${baseUrl}?${params.toString()}`;
+};
+---
+
+<div class="join">
+  {pages.map((page) => (
+    <a
+      href={getPageUrl(page)}
+        class:list={[
+          "join-item btn",
+          { "btn-active": page === pagination.page }
+        ]}
+        aria-current={
+          page === pagination.page ? "page" : undefined
+        }
+    >
+      {page}
+    </a>
+  ))}
+</div>
