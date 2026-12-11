@@ -1,7 +1,6 @@
 import {
   type CreateMemberRequest,
   createMemberResponseSchema,
-  type GetByIdRequest,
   memberListResponseSchema,
   memberResponseSchema,
   type UpdateMemberRequest,
