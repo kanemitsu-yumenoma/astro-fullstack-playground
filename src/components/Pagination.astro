@@ -13,11 +13,20 @@ const {
   queryParams = {},
 } = Astro.props;
 
-// ページ番号の配列を生成
+// ページ番号の配列
 const pages = Array.from(
   { length: pagination.totalPages },
   (_, index) => index + 1
 );
+
+// 件数表示
+const { page, limit, total } = pagination;
+
+const start = total === 0
+  ? 0
+  : (page - 1) * limit + 1;
+
+const end = Math.min(page * limit, total);
 
 /**
  * ページ番号に対応するURLを生成する
@@ -32,19 +41,25 @@ const getPageUrl = (page: number) => {
 };
 ---
 
-<div class="join">
-  {pages.map((page) => (
-    <a
-      href={getPageUrl(page)}
-        class:list={[
-          "join-item btn",
-          { "btn-active": page === pagination.page }
-        ]}
-        aria-current={
-          page === pagination.page ? "page" : undefined
-        }
-    >
-      {page}
-    </a>
-  ))}
+<div class="flex items-center justify-between">
+    <p class="text-sm text-base-content/60">
+      {start}〜{end}件 / 全{total}件
+    </p>
+
+    <div class="join">
+      {pages.map((page) => (
+        <a
+          href={getPageUrl(page)}
+          class:list={[
+            "join-item btn",
+            { "btn-active": page === pagination.page }
+          ]}
+          aria-current={
+            page === pagination.page ? "page" : undefined
+          }
+        >
+          {page}
+        </a>
+      ))}
+    </div>
 </div>

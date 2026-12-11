@@ -42,12 +42,12 @@ const { pagination } = members;
                         名前・メールアドレス
                     </label>
                     <input
-                            id="query"
-                            name="query"
-                            type="text"
-                            value={query}
-                            class="input w-80 max-w-full"
-                            placeholder="検索キーワード"
+                        id="query"
+                        name="query"
+                        type="text"
+                        value={query}
+                        class="input w-80 max-w-full"
+                        placeholder="検索キーワード"
                     />
                 </div>
 
@@ -75,17 +75,11 @@ const { pagination } = members;
                 </table>
             </div>
 
-            <div class="flex justify-between items-center">
-                <p class="text-sm text-base-content/60">
-                    全 {pagination.total} 件
-                </p>
-
-                <Pagination
-                  pagination={pagination}
-                  baseUrl="/members"
-                  queryParams={{ query }}
-                />
-            </div>
+            <Pagination
+                pagination={pagination}
+                baseUrl="/members"
+                queryParams={{ query }}
+            />
         </div>
     </section>
 </main>
