@@ -1,7 +1,8 @@
 ---
 import { memberApi } from "../../lib/client/api/member.api";
 import Pagination from "../../components/Pagination.astro";
-import "../../styles/global.css";
+
+import AdminLayout from "../../layouts/AdminLayout.astro";
 
 // 会員一覧を取得
 const query = Astro.url.searchParams.get("query") ?? "";
@@ -23,23 +24,10 @@ const errorMessage =
       ? "会員の削除に失敗しました。"
       : undefined;
 ---
-
-<html lang="ja" data-theme="corporate">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>会員管理</title>
-</head>
-
-<body class="min-h-screen bg-base-200">
-<main class="max-w-6xl mx-auto p-8">
-    <header class="mb-8">
-        <h1 class="text-3xl font-bold">会員管理</h1>
-        <p class="mt-2 text-base-content/60">
-            会員情報の確認・管理を行います。
-        </p>
-    </header>
-
+<AdminLayout
+  title="会員管理"
+  description="会員情報の確認・管理を行います。"
+>
     <section class="card bg-base-100 shadow-sm">
         <div class="card-body">
             <div class="flex items-center justify-between">
@@ -129,7 +117,6 @@ const errorMessage =
             />
         </div>
     </section>
-</main>
 
 <dialog id="delete-modal" class="modal">
     <div class="modal-box">
@@ -164,8 +151,7 @@ const errorMessage =
         </div>
     </div>
 </dialog>
-</body>
-</html>
+</AdminLayout>
 
 <script>
     const deleteButtons =

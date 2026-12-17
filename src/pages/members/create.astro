@@ -1,8 +1,9 @@
 ---
 import { memberApi } from "../../lib/client/api/member.api";
-import "../../styles/global.css";
 import { ApiError } from "../../lib/client/errors/api-errors";
 import type { CreateMemberRequest } from "../../lib/schemas/member.schema.ts";
+
+import AdminLayout from "../../layouts/AdminLayout.astro";
 
 type FormResult =
   | {
@@ -65,22 +66,10 @@ if (result.success) {
 
 const { input, errorMessage, fieldErrors } = result;
 ---
-<html lang="ja" data-theme="corporate">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>会員新規登録</title>
-</head>
-
-<body class="min-h-screen bg-base-200">
-<main class="max-w-6xl mx-auto p-8">
-    <header class="mb-8">
-        <h1 class="text-3xl font-bold">会員新規登録</h1>
-        <p class="mt-2 text-base-content/60">
-            新しい会員の情報を入力してください。
-        </p>
-    </header>
-
+<AdminLayout
+  title="会員新規登録"
+  description="新しい会員の情報を入力してください。"
+>
     <section class="card bg-base-100 shadow-sm max-w-2xl">
         <div class="card-body">
             <h2 class="card-title mb-4">基本情報</h2>
@@ -143,6 +132,4 @@ const { input, errorMessage, fieldErrors } = result;
             </form>
         </div>
     </section>
-</main>
-</body>
-</html>
+</AdminLayout>
