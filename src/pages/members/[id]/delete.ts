@@ -24,9 +24,15 @@ export const POST: APIRoute = async ({
     return redirect("/members", 303);
   } catch(error) {
     if (error instanceof ApiError) {
-      return new Response(error.message, {
-        status: error.status,
+      // TODO セッションにエラーを保持するように修正する
+      const searchParams = new URLSearchParams({
+        error: error.code,
       });
+
+      return redirect(
+        `/members?${searchParams.toString()}`,
+        303
+      );
     }
 
     throw error;
