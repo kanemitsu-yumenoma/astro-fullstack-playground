@@ -1,11 +1,12 @@
 ---
+import type { MemberFormInput } from "../../lib/schemas/member.schema";
 import ErrorAlert from "../common/ErrorAlert.astro";
 import TextField from "../common/TextField.astro";
 
 interface Props {
     action: string;
     submitLabel: string;
-    input: { name: string; email: string };
+    input: MemberFormInput;
     errorMessage?: string;
     fieldErrors: Record<string, string[]>;
 }

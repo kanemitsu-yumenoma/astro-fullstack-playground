@@ -1,25 +1,9 @@
 ---
 import MemberForm from "../../../components/members/MemberForm.astro";
-import { memberApi } from "../../../lib/client/api/member.api";
-import {
-    memberIdParamSchema,
-    type UpdateMemberRequest
-} from "../../../lib/schemas/member.schema";
-import { ApiError } from "../../../lib/client/errors/api-errors";
-
 import AdminLayout from "../../../layouts/AdminLayout.astro";
-
-
-type FormResult =
-  | {
-    success: true;
-}
-  | {
-    success: false;
-    input: UpdateMemberRequest;
-    errorMessage?: string;
-    fieldErrors: Record<string, string[]>;
-};
+import { memberApi } from "../../../lib/client/api/member.api";
+import { memberIdParamSchema } from "../../../lib/schemas/member.schema";
+import { handleMemberForm } from "../../../lib/server/forms/member-form";
 
 // パスパラメータを検証
 const pathParam = memberIdParamSchema.safeParse({
@@ -32,52 +16,15 @@ if (!pathParam.success) {
 }
 const { id } = pathParam.data;
 
-const handleSubmit = async (): Promise<FormResult> => {
-    // 更新処理以外
-    if (Astro.request.method !== "POST") {
+const result = await handleMemberForm({
+    request: Astro.request,
+    getInitialInput: async () => {
         const member = await memberApi.get(Astro.url, id);
+        return { name: member.name, email: member.email };
+    },
+    onSubmit: (input) => memberApi.update(Astro.url, id, input),
+});
 
-        return {
-            success: false,
-            input: {
-                name: member.name,
-                email: member.email,
-            },
-            errorMessage: undefined,
-            fieldErrors: {},
-        };
-    }
-
-    // formDataから更新情報を取得
-    const formData = await Astro.request.formData();
-    const input = {
-        name: String(formData.get("name") ?? ""),
-        email: String(formData.get("email") ?? ""),
-    };
-
-    // APIコール
-    try {
-        await memberApi.update(Astro.url, id, input);
-
-        return {
-            success: true,
-        };
-    } catch (error) {
-        if (error instanceof ApiError) {
-            return {
-                success: false,
-                input,
-                errorMessage: error.message,
-                fieldErrors: error.errors ?? {},
-            };
-        }
-
-        throw error;
-    }
-};
-
-// 更新に成功したら一覧画面へリダイレクト
-const result = await handleSubmit();
 if (result.success) {
     return Astro.redirect("/members", 303);
 }

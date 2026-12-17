@@ -1,66 +1,15 @@
 ---
 import MemberForm from "../../components/members/MemberForm.astro";
-import { memberApi } from "../../lib/client/api/member.api";
-import { ApiError } from "../../lib/client/errors/api-errors";
-import type { CreateMemberRequest } from "../../lib/schemas/member.schema.ts";
-
 import AdminLayout from "../../layouts/AdminLayout.astro";
+import { memberApi } from "../../lib/client/api/member.api";
+import { handleMemberForm } from "../../lib/server/forms/member-form";
 
-type FormResult =
-  | {
-    success: true;
-}
-  | {
-    success: false;
-    input: CreateMemberRequest;
-    errorMessage?: string;
-    fieldErrors: Record<string, string[]>;
-};
+const result = await handleMemberForm({
+    request: Astro.request,
+    getInitialInput: () => ({ name: "", email: "" }),
+    onSubmit: (input) => memberApi.create(Astro.url, input),
+});
 
-const handleSubmit = async (): Promise<FormResult> => {
-    // 登録以外
-    if (Astro.request.method !== "POST") {
-        return {
-            success: false,
-            input: {
-                name: "",
-                email: "",
-            },
-            errorMessage: undefined,
-            fieldErrors: {},
-        };
-    }
-
-    // formDataから新規会員情報を取得
-    const formData = await Astro.request.formData();
-    const input = {
-        name: String(formData.get("name") ?? ""),
-        email: String(formData.get("email") ?? ""),
-    };
-
-    // APIコール
-    try {
-        await memberApi.create(Astro.url, input);
-
-        return {
-            success: true,
-        };
-    } catch (error) {
-        if (error instanceof ApiError) {
-            return {
-                success: false,
-                input,
-                errorMessage: error.message,
-                fieldErrors: error.errors ?? {},
-            };
-        }
-
-        throw error;
-    }
-};
-
-// 新規登録に成功したら会員一覧にリダイレクト
-const result = await handleSubmit();
 if (result.success) {
     return Astro.redirect("/members", 303);
 }

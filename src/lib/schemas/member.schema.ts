@@ -1,10 +1,12 @@
 import { z } from "astro/zod";
 import { paginationSchema } from "./pagination.schema.ts";
 
-const memberFields = {
+export const memberFormSchema = z.object({
   name: z.string().min(1, "名前を入力してください").max(100),
   email: z.email("メールアドレスを正しく入力してください"),
-};
+});
+
+export type MemberFormInput = z.infer<typeof memberFormSchema>;
 
 export const memberResponseSchema = z.object({
   id: z.number(),
@@ -18,7 +20,7 @@ export const memberResponseSchema = z.object({
 /**
  * 会員登録用スキーマ
  */
-export const createMemberSchema = z.object(memberFields);
+export const createMemberSchema = memberFormSchema;
 
 export const createMemberResponseSchema = memberResponseSchema;
 
@@ -48,7 +50,7 @@ export type MemberListResponse = z.infer<typeof memberListResponseSchema>;
 /**
  * 会員更新用スキーマ
  */
-export const updateMemberSchema = z.object(memberFields);
+export const updateMemberSchema = memberFormSchema;
 
 export type UpdateMemberRequest = z.infer<typeof updateMemberSchema>;
 
