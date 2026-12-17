@@ -1,9 +1,15 @@
 ---
+import { actions } from "astro:actions";
 import { memberApi } from "../../lib/client/api/member.api";
 import Pagination from "../../components/common/Pagination.astro";
 import ErrorAlert from "../../components/common/ErrorAlert.astro";
 
 import AdminLayout from "../../layouts/AdminLayout.astro";
+
+const deletion = Astro.getActionResult(actions.deleteMember);
+if (deletion?.data) {
+    return Astro.redirect("/members", 303);
+}
 
 // 会員一覧を取得
 const query = Astro.url.searchParams.get("query") ?? "";
@@ -17,7 +23,7 @@ const members = await memberApi.list(Astro.url, {
 const { pagination } = members;
 
 // エラー処理
-const errorCode = Astro.url.searchParams.get("error");
+const errorCode = deletion?.error?.code ?? Astro.url.searchParams.get("error");
 const errorMessage =
   errorCode === "NOT_FOUND"
     ? "削除対象の会員が存在しません。"
@@ -73,7 +79,8 @@ const errorMessage =
                     <tr>
                         <th>名前</th>
                         <th>メールアドレス</th>
-                        <th></th>
+                        <th>Endpoints</th>
+                        <th>Actions</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -81,31 +88,31 @@ const errorMessage =
                             <tr>
                                 <td>{member.name}</td>
                                 <td>{member.email}</td>
-                                <td>
-                                    <div class="flex items-center gap-2">
-                                        <div>
+                                {["edit", "edit-action"].map((route) => (
+                                    <td>
+                                        <div class="flex items-center gap-2">
                                             <a
-                                              href={`/members/${member.id}/edit`}
-                                              class="btn btn-sm btn-outline"
+                                                href={`/members/${member.id}/${route}`}
+                                                class="btn btn-sm btn-outline"
                                             >
                                                 編集
                                             </a>
-                                        </div>
-
-                                        <div>
                                             <button
-                                              type="button"
-                                              class="btn btn-sm btn-outline btn-error"
-                                              data-delete-member
-                                              data-member-id={member.id}
-                                              data-member-name={member.name}
+                                                type="button"
+                                                class="btn btn-sm btn-outline btn-error"
+                                                data-delete-member
+                                                data-member-id={member.id}
+                                                data-member-name={member.name}
+                                                data-method={route === "edit" ? "Endpoints" : "Actions"}
+                                                data-target={route === "edit"
+                                                    ? `/members/${member.id}/delete`
+                                                    : actions.deleteMember.toString()}
                                             >
                                                 削除
                                             </button>
                                         </div>
-                                    </div>
-
-                                </td>
+                                    </td>
+                                ))}
                             </tr>
                     ))}
                     </tbody>
@@ -123,7 +130,7 @@ const errorMessage =
 <dialog id="delete-modal" class="modal">
     <div class="modal-box">
         <h3 class="text-lg font-bold">
-            会員削除の確認
+            会員削除の確認（<span id="delete-method"></span>）
         </h3>
 
         <p class="py-4">
@@ -143,6 +150,7 @@ const errorMessage =
             </form>
 
             <form id="delete-form" method="POST">
+                <input type="hidden" name="id" id="delete-member-id" />
                 <button
                   type="submit"
                   class="btn btn-error"
@@ -170,12 +178,15 @@ const errorMessage =
     const memberName =
       document.getElementById("delete-member-name");
 
-    if (modal && form && memberName) {
+    const memberId = document.querySelector<HTMLInputElement>("#delete-member-id");
+    const method = document.getElementById("delete-method");
+    if (modal && form && memberName && memberId && method) {
         deleteButtons.forEach((deleteButton) => {
             deleteButton.addEventListener("click", () => {
                 const id = deleteButton.dataset.memberId;
 
-                if (!id) {
+                const target = deleteButton.dataset.target;
+                if (!id || !target) {
                     return;
                 }
 
@@ -184,7 +195,9 @@ const errorMessage =
                   deleteButton.dataset.memberName ?? "";
 
                 // formのactionを書き換える
-                form.action = `/members/${id}/delete`;
+                method.textContent = deleteButton.dataset.method ?? "";
+                memberId.value = id;
+                form.action = target;
 
                 // モーダルを開く
                 modal.showModal();

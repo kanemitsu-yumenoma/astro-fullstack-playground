@@ -1,0 +1,55 @@
+---
+import { actions, isInputError } from "astro:actions";
+import MemberForm from "../../../components/members/MemberForm.astro";
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { memberIdParamSchema, type MemberFormInput } from "../../../lib/schemas/member.schema";
+import { NotFoundError } from "../../../lib/server/errors/app-error";
+import { memberService } from "../../../lib/server/services/member.service";
+
+const params = memberIdParamSchema.safeParse(Astro.params);
+if (!params.success) {
+    return new Response("不正な会員IDです。", { status: 400 });
+}
+
+const result = Astro.getActionResult(actions.updateMember);
+if (result?.data) {
+    return Astro.redirect("/members", 303);
+}
+
+const error = result?.error;
+let input: MemberFormInput;
+let errorMessage: string | undefined;
+if (error) {
+    const form = await Astro.request.formData();
+    input = {
+        name: String(form.get("name") ?? ""),
+        email: String(form.get("email") ?? ""),
+    };
+    if (isInputError(error)) {
+        errorMessage = "入力内容が正しくありません。";
+    } else if (error.code === "BAD_REQUEST" || error.code === "NOT_FOUND") {
+        errorMessage = error.message;
+    } else {
+        errorMessage = "会員の更新に失敗しました。";
+    }
+} else {
+    try {
+        const member = await memberService.findById(params.data.id);
+        input = { name: member.name, email: member.email };
+    } catch (error) {
+        if (error instanceof NotFoundError) {
+            return new Response(error.message, { status: 404 });
+        }
+        throw error;
+    }
+}
+---
+<AdminLayout title="会員編集（Actions）" description="会員の情報を編集できます。">
+    <MemberForm
+        action={actions.updateMember}
+        submitLabel="更新する"
+        input={input}
+        errorMessage={errorMessage}
+        fieldErrors={isInputError(error) ? error.fields : {}}
+    />
+</AdminLayout>
