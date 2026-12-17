@@ -31,12 +31,17 @@ const errorMessage =
 >
     <section class="card bg-base-100 shadow-sm">
         <div class="card-body">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
                 <h2 class="card-title">会員一覧</h2>
 
-                <a href="/members/create" class="btn btn-primary">
-                    ＋ 新規登録
-                </a>
+                <div class="flex flex-wrap gap-2">
+                    <a href="/members/create" class="btn btn-primary">
+                        ＋ 新規登録（Endpoints）
+                    </a>
+                    <a href="/members/create-action" class="btn btn-outline btn-primary">
+                        ＋ 新規登録（Actions）
+                    </a>
+                </div>
             </div>
 
             <ErrorAlert message={errorMessage} />

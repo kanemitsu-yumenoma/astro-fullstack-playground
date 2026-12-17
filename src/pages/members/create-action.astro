@@ -1,0 +1,40 @@
+---
+import { actions, isInputError } from "astro:actions";
+import MemberForm from "../../components/members/MemberForm.astro";
+import AdminLayout from "../../layouts/AdminLayout.astro";
+
+const result = Astro.getActionResult(actions.createMember);
+if (result?.data) {
+    return Astro.redirect("/members", 303);
+}
+
+const error = result?.error;
+const fieldErrors = isInputError(error) ? error.fields : {};
+let errorMessage: string | undefined;
+if (isInputError(error)) {
+    errorMessage = "入力内容が正しくありません。";
+} else if (error) {
+    errorMessage = error.code === "BAD_REQUEST"
+        ? error.message
+        : "会員の登録に失敗しました。";
+}
+
+// 入力検証や業務エラーで再表示するときだけ、送信した値を復元する。
+const formData = error ? await Astro.request.formData() : undefined;
+const input = {
+    name: String(formData?.get("name") ?? ""),
+    email: String(formData?.get("email") ?? ""),
+};
+---
+<AdminLayout
+    title="会員新規登録（Actions）"
+    description="新しい会員の情報を入力してください。"
+>
+    <MemberForm
+        action={actions.createMember}
+        submitLabel="登録する"
+        input={input}
+        errorMessage={errorMessage}
+        fieldErrors={fieldErrors}
+    />
+</AdminLayout>
