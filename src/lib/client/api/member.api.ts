@@ -137,7 +137,7 @@ export const memberApi = {
       method: "DELETE",
     });
 
-    if(!response.ok) {
+    if (!response.ok) {
       const error = errorResponseSchema.parse(await response.json());
 
       throw new ApiError(
@@ -149,5 +149,5 @@ export const memberApi = {
     }
 
     return memberResponseSchema.parse(await response.json());
-  }
+  },
 };
