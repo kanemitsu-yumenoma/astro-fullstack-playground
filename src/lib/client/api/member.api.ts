@@ -5,8 +5,7 @@ import {
   memberResponseSchema,
   type UpdateMemberRequest,
 } from "../../schemas/member.schema";
-import { errorResponseSchema } from "../../schemas/error.schema.ts";
-import { ApiError } from "../../../pages/api/errors/api-errors.ts";
+import { apiClient } from "./api-client.ts";
 
 export const memberApi = {
   /**
@@ -24,20 +23,7 @@ export const memberApi = {
     apiUrl.searchParams.set("query", input.query);
     apiUrl.searchParams.set("page", input.page);
 
-    const response = await fetch(apiUrl);
-
-    if (!response.ok) {
-      const error = errorResponseSchema.parse(await response.json());
-
-      throw new ApiError(
-        error.message,
-        response.status,
-        error.code,
-        error.errors,
-      );
-    }
-
-    return memberListResponseSchema.parse(await response.json());
+    return apiClient.request(apiUrl, memberListResponseSchema);
   },
 
   /**
@@ -49,24 +35,11 @@ export const memberApi = {
   async create(baseUrl: URL, request: CreateMemberRequest) {
     const apiUrl = new URL("/api/members", baseUrl);
 
-    const response = await fetch(apiUrl, {
+    return apiClient.request(apiUrl, createMemberResponseSchema, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(request),
     });
-
-    if (!response.ok) {
-      const error = errorResponseSchema.parse(await response.json());
-
-      throw new ApiError(
-        error.message,
-        response.status,
-        error.code,
-        error.errors,
-      );
-    }
-
-    return createMemberResponseSchema.parse(await response.json());
   },
 
   /**
@@ -78,20 +51,7 @@ export const memberApi = {
   async get(baseUrl: URL, id: number) {
     const apiUrl = new URL(`/api/members/${id}`, baseUrl);
 
-    const response = await fetch(apiUrl);
-
-    if (!response.ok) {
-      const error = errorResponseSchema.parse(await response.json());
-
-      throw new ApiError(
-        error.message,
-        response.status,
-        error.code,
-        error.errors,
-      );
-    }
-
-    return memberResponseSchema.parse(await response.json());
+    return apiClient.request(apiUrl, memberResponseSchema);
   },
 
   /**
@@ -104,24 +64,11 @@ export const memberApi = {
   async update(baseUrl: URL, id: number, request: UpdateMemberRequest) {
     const apiUrl = new URL(`/api/members/${id}`, baseUrl);
 
-    const response = await fetch(apiUrl, {
+    return apiClient.request(apiUrl, memberResponseSchema, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(request),
     });
-
-    if (!response.ok) {
-      const error = errorResponseSchema.parse(await response.json());
-
-      throw new ApiError(
-        error.message,
-        response.status,
-        error.code,
-        error.errors,
-      );
-    }
-
-    return memberResponseSchema.parse(await response.json());
   },
 
   /**
@@ -133,21 +80,8 @@ export const memberApi = {
   async delete(baseUrl: URL, id: number) {
     const apiUrl = new URL(`/api/members/${id}`, baseUrl);
 
-    const response = await fetch(apiUrl, {
+    return apiClient.request(apiUrl, memberResponseSchema, {
       method: "DELETE",
     });
-
-    if (!response.ok) {
-      const error = errorResponseSchema.parse(await response.json());
-
-      throw new ApiError(
-        error.message,
-        response.status,
-        error.code,
-        error.errors,
-      );
-    }
-
-    return memberResponseSchema.parse(await response.json());
   },
 };

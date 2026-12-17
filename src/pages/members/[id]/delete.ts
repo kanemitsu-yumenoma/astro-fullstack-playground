@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { memberIdParamSchema } from "../../../lib/schemas/member.schema.ts";
 import { memberApi } from "../../../lib/client/api/member.api.ts";
-import { ApiError } from "../../api/errors/api-errors.ts";
+import { ApiError } from "../../../lib/client/errors/api-errors.ts";
 
 export const POST: APIRoute = async ({ params, url, redirect }) => {
   // 1. パスパラメータの検証

@@ -1,12 +1,11 @@
 ---
 import { memberApi } from "../../../lib/client/api/member.api";
 import {
-    type CreateMemberRequest,
     memberIdParamSchema,
     type UpdateMemberRequest
 } from "../../../lib/schemas/member.schema";
 import "../../../styles/global.css";
-import { ApiError } from "../../api/errors/api-errors.ts";
+import { ApiError } from "../../../lib/client/errors/api-errors.ts";
 
 type FormResult =
   | {
