@@ -1,6 +1,7 @@
 ---
 import { memberApi } from "../../lib/client/api/member.api";
-import Pagination from "../../components/Pagination.astro";
+import Pagination from "../../components/common/Pagination.astro";
+import ErrorAlert from "../../components/common/ErrorAlert.astro";
 
 import AdminLayout from "../../layouts/AdminLayout.astro";
 
@@ -38,11 +39,7 @@ const errorMessage =
                 </a>
             </div>
 
-            {errorMessage && (
-              <div class="alert alert-error mb-4" role="alert">
-                  <span>{errorMessage}</span>
-              </div>
-            )}
+            <ErrorAlert message={errorMessage} />
 
             <form method="GET" action="/members"
                   class="flex flex-wrap items-end gap-3 my-4">

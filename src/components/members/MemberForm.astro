@@ -1,0 +1,48 @@
+---
+import ErrorAlert from "../common/ErrorAlert.astro";
+import TextField from "../common/TextField.astro";
+
+interface Props {
+    action: string;
+    submitLabel: string;
+    input: { name: string; email: string };
+    errorMessage?: string;
+    fieldErrors: Record<string, string[]>;
+}
+
+const { action, submitLabel, input, errorMessage, fieldErrors } = Astro.props;
+---
+
+<section class="card bg-base-100 shadow-sm max-w-2xl">
+    <div class="card-body">
+        <h2 class="card-title mb-4">基本情報</h2>
+        <ErrorAlert message={errorMessage} />
+
+        <form method="POST" action={action}>
+            <div class="flex flex-col gap-5">
+                <TextField
+                    name="name"
+                    label="名前"
+                    value={input.name}
+                    placeholder="山田 太郎"
+                    errors={fieldErrors.name}
+                />
+                <TextField
+                    name="email"
+                    type="email"
+                    label="メールアドレス"
+                    value={input.email}
+                    placeholder="yamada@example.com"
+                    errors={fieldErrors.email}
+                />
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="card-actions justify-end mt-2">
+                <a href="/members" class="btn">キャンセル</a>
+                <button type="submit" class="btn btn-primary">{submitLabel}</button>
+            </div>
+        </form>
+    </div>
+</section>

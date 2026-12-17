@@ -1,0 +1,13 @@
+---
+interface Props {
+    message?: string;
+}
+
+const { message } = Astro.props;
+---
+
+{message && (
+    <div class="alert alert-error mb-4" role="alert">
+        <span>{message}</span>
+    </div>
+)}
